@@ -1,5 +1,6 @@
 import csv
 import json
+import ssl
 import tempfile
 import unittest
 from datetime import date
@@ -100,8 +101,10 @@ class ConfigurationDrivenInputsTests(unittest.TestCase):
             }
             requested_urls = []
 
-            def fake_urlopen(request, timeout):
+            def fake_urlopen(request, timeout, context):
                 requested_urls.append(request.full_url)
+                self.assertEqual(context.verify_mode, ssl.CERT_REQUIRED)
+                self.assertTrue(context.check_hostname)
                 return BytesIO(json.dumps(payload).encode("utf-8"))
 
             with patch(

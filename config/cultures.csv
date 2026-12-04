@@ -1,1 +1,5 @@
 culture,seuil_humidite,eau_besoin_mm_jour
+ble,35,3.0
+mais,40,5.0
+olivier,25,2.5
+vigne,30,3.5

@@ -1,0 +1,13 @@
+parcel_id,zone,culture,lat,lon,climat,seuil_humidite,eau_besoin_mm_jour
+parcel-000001,nord-atlantique,ble,43.3623,-8.4115,oceanique,35,3.0
+parcel-000002,nord-atlantique,mais,43.3623,-8.4115,oceanique,40,5.0
+parcel-000003,nord-atlantique,olivier,43.3623,-8.4115,oceanique,25,2.5
+parcel-000004,nord-atlantique,vigne,43.3623,-8.4115,oceanique,30,3.5
+parcel-000005,meseta-centrale,ble,40.4168,-3.7038,continental,35,3.0
+parcel-000006,meseta-centrale,mais,40.4168,-3.7038,continental,40,5.0
+parcel-000007,meseta-centrale,olivier,40.4168,-3.7038,continental,25,2.5
+parcel-000008,meseta-centrale,vigne,40.4168,-3.7038,continental,30,3.5
+parcel-000009,sud-mediterraneen,ble,36.8381,-2.4597,mediterraneen-aride,35,3.0
+parcel-000010,sud-mediterraneen,mais,36.8381,-2.4597,mediterraneen-aride,40,5.0
+parcel-000011,sud-mediterraneen,olivier,36.8381,-2.4597,mediterraneen-aride,25,2.5
+parcel-000012,sud-mediterraneen,vigne,36.8381,-2.4597,mediterraneen-aride,30,3.5

@@ -3,11 +3,15 @@
 import argparse
 import csv
 import json
+import os
 import re
+import ssl
 from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
+
+import certifi
 
 
 ROOT = Path(__file__).resolve().parent
@@ -61,7 +65,13 @@ def read_zones(path: Path) -> list[dict[str, str]]:
     return zones
 
 
-def fetch_daily_weather(zone: dict[str, str], start: date, end: date, timeout: float) -> dict:
+def fetch_daily_weather(
+    zone: dict[str, str],
+    start: date,
+    end: date,
+    timeout: float,
+    ssl_context: ssl.SSLContext,
+) -> dict:
     query = urlencode(
         {
             "latitude": zone["lat"],
@@ -73,7 +83,7 @@ def fetch_daily_weather(zone: dict[str, str], start: date, end: date, timeout: f
         }
     )
     request = Request(f"{ARCHIVE_URL}?{query}", headers={"User-Agent": "AgriData/1.0"})
-    with urlopen(request, timeout=timeout) as response:
+    with urlopen(request, timeout=timeout, context=ssl_context) as response:
         payload = json.load(response)
 
     daily = payload.get("daily")
@@ -109,15 +119,22 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=ROOT / "data" / "raw" / "meteo")
     parser.add_argument("--as-of", type=date.fromisoformat, help="Date de référence ISO (AAAA-MM-JJ).")
     parser.add_argument("--timeout", type=float, default=30.0)
+    parser.add_argument(
+        "--ca-bundle",
+        type=Path,
+        default=Path(os.environ.get("SSL_CERT_FILE") or certifi.where()),
+        help="Bundle CA PEM (par défaut : certifi, ou SSL_CERT_FILE si défini).",
+    )
     args = parser.parse_args()
     if args.timeout <= 0:
         parser.error("--timeout doit être supérieur à zéro.")
 
+    ssl_context = ssl.create_default_context(cafile=str(args.ca_bundle))
     start, end = history_window(args.as_of)
     zones = read_zones(args.zones)
     args.output.mkdir(parents=True, exist_ok=True)
     for zone in zones:
-        daily = fetch_daily_weather(zone, start, end, args.timeout)
+        daily = fetch_daily_weather(zone, start, end, args.timeout, ssl_context)
         filename = re.sub(r"[^A-Za-z0-9._-]+", "_", zone["zone"].strip()).strip("._-")
         output_path = args.output / f"{filename}.csv"
         write_zone_csv(output_path, zone["zone"].strip(), daily)
