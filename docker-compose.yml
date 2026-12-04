@@ -1,0 +1,186 @@
+services:
+  kafka:
+    image: confluentinc/cp-kafka:7.7.1
+    profiles: [core]
+    hostname: kafka
+    ports:
+      - "${KAFKA_EXTERNAL_PORT:-29092}:29092"
+    environment:
+      CLUSTER_ID: "${KAFKA_CLUSTER_ID:-MkU3OEVBNTcwNTJENDM2Qk}"
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093,PLAINTEXT_HOST://0.0.0.0:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_RETENTION_HOURS: "${KAFKA_RETENTION_HOURS:-720}"
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    networks: [agridata]
+
+  kafka-exporter:
+    image: danielqsj/kafka-exporter:v1.8.0
+    profiles: [core]
+    command: ["--kafka.server=kafka:9092"]
+    ports:
+      - "${KAFKA_EXPORTER_PORT:-9308}:9308"
+    depends_on:
+      - kafka
+    networks: [agridata]
+
+  postgres:
+    image: postgres:16-alpine
+    profiles: [core]
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-agridata}"
+      POSTGRES_USER: "${POSTGRES_USER:-agridata}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-change-me}"
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-agridata} -d ${POSTGRES_DB:-agridata}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [agridata]
+
+  nifi:
+    image: apache/nifi:2.0.0
+    profiles: [ingest]
+    ports:
+      - "${NIFI_PORT:-8443}:8443"
+    environment:
+      SINGLE_USER_CREDENTIALS_USERNAME: "${NIFI_USERNAME:-agridata}"
+      SINGLE_USER_CREDENTIALS_PASSWORD: "${NIFI_PASSWORD:-change-this-password}"
+    volumes:
+      - ./nifi:/opt/nifi/nifi-current/flow-templates:ro
+      - ./config:/config:ro
+      - ./data:/data
+    networks: [agridata]
+
+  simulator:
+    image: python:3.11-slim
+    profiles: [ingest]
+    working_dir: /workspace
+    command:
+      - sh
+      - -c
+      - >-
+        python /workspace/parcels_generator.py --zones /config/zones.csv --cultures /config/cultures.csv --output /data/raw/parcelles.csv &&
+        python /workspace/sensor_simulator.py --zones /config/zones.csv --cultures /config/cultures.csv --parcels /data/raw/parcelles.csv --output /data/raw/capteurs.csv
+    volumes:
+      - ./simulator:/workspace
+      - ./config:/config:ro
+      - ./data:/data
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: "${KAFKA_BOOTSTRAP_SERVERS:-kafka:9092}"
+    networks: [agridata]
+
+  spark:
+    image: apache/spark:3.5.3
+    profiles: [lake]
+    command: ["bash", "-lc", "sleep infinity"]
+    environment:
+      SPARK_MASTER: "${SPARK_MASTER:-local[*]}"
+      SPARK_CONF_DIR: /opt/spark/conf
+      DELTA_SPARK_VERSION: "${DELTA_SPARK_VERSION:-3.2.1}"
+    volumes:
+      - ./spark:/opt/spark/work
+      - ./spark/conf:/opt/spark/conf:ro
+      - ./data:/data
+    networks: [agridata]
+
+  great-expectations:
+    image: python:3.11-slim
+    profiles: [lake]
+    command: ["python", "-c", "import time; time.sleep(10**8)"]
+    working_dir: /workspace
+    volumes:
+      - ./quality:/workspace
+      - ./data:/data
+    networks: [agridata]
+
+  airflow:
+    image: apache/airflow:2.10.3-python3.11
+    profiles: [orchestration]
+    command: standalone
+    ports:
+      - "${AIRFLOW_PORT:-8080}:8080"
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__FERNET_KEY: "${AIRFLOW_FERNET_KEY:-}"
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: "postgresql+psycopg2://${POSTGRES_USER:-agridata}:${POSTGRES_PASSWORD:-change-me}@postgres:5432/${POSTGRES_DB:-agridata}"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+    networks: [agridata]
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.18.0
+    profiles: [orchestration]
+    command: ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--backend-store-uri", "sqlite:////mlflow/mlflow.db", "--default-artifact-root", "/mlflow/artifacts"]
+    ports:
+      - "${MLFLOW_PORT:-5000}:5000"
+    volumes:
+      - mlflow_data:/mlflow
+    networks: [agridata]
+
+  superset:
+    image: apache/superset:4.1.1
+    profiles: [bi]
+    ports:
+      - "${SUPERSET_PORT:-8088}:8088"
+    environment:
+      SUPERSET_SECRET_KEY: "${SUPERSET_SECRET_KEY:-change-me}"
+    networks: [agridata]
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    profiles: [bi]
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: "${GRAFANA_USER:-admin}"
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_PASSWORD:-change-me}"
+    volumes:
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    networks: [agridata]
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    profiles: [bi]
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    networks: [agridata]
+
+  openmetadata:
+    image: openmetadata/server:1.6.4
+    profiles: [gov]
+    ports:
+      - "${OPENMETADATA_PORT:-8585}:8585"
+    environment:
+      OPENMETADATA_CLUSTER_NAME: "${OPENMETADATA_CLUSTER_NAME:-agridata-local}"
+    networks: [agridata]
+
+networks:
+  agridata:
+    name: agridata
+    driver: bridge
+
+volumes:
+  kafka_data:
+  postgres_data:
+  mlflow_data:
+  prometheus_data:

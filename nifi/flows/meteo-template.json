@@ -1,0 +1,63 @@
+{
+  "name": "meteo-par-zones",
+  "description": "Contrat de configuration du flux NiFi météo. Les lignes de zones.csv sont les paramètres de localisation; aucune zone ni culture n'est définie dans le flux.",
+  "inputs": {
+    "zones": {
+      "path": "/config/zones.csv",
+      "format": "csv",
+      "columns": ["zone", "lat", "lon", "climat"],
+      "one_request_per_row": true
+    },
+    "cultures": {
+      "path": "/config/cultures.csv",
+      "format": "csv",
+      "columns": ["culture", "seuil_humidite", "eau_besoin_mm_jour"]
+    }
+  },
+  "processor_plan": [
+    {
+      "processor": "GetFile",
+      "input": "/config/zones.csv",
+      "keep_source_file": true
+    },
+    {
+      "processor": "GetFile",
+      "input": "/config/cultures.csv",
+      "keep_source_file": true
+    },
+    {
+      "processor": "SplitRecord",
+      "record_source": "zones.csv",
+      "one_zone_per_flowfile": true
+    },
+    {
+      "processor": "InvokeHTTP",
+      "url_parameters_from_record": ["lat", "lon"],
+      "endpoint": "open_meteo.endpoint"
+    },
+    {
+      "processor": "PutFile",
+      "directory": "/data/raw/meteo",
+      "file_name_from_record": "zone"
+    }
+  ],
+  "open_meteo": {
+    "endpoint": "https://archive-api.open-meteo.com/v1/archive",
+    "coordinates_from": "zones.csv",
+    "date_window": {
+      "end": "today-6d",
+      "start": "end-9-calendar-months"
+    },
+    "daily_variables": [
+      "temperature_2m_mean",
+      "precipitation_sum",
+      "shortwave_radiation_sum",
+      "et0_fao_evapotranspiration"
+    ]
+  },
+  "output": {
+    "directory": "/data/raw/meteo",
+    "file_per_zone": true,
+    "columns": ["zone", "ts", "temp", "rain", "radiation", "et0"]
+  }
+}

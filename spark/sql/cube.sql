@@ -1,0 +1,1 @@
+-- Squelette de la requête GROUP BY CUBE (jour, parcelle, culture, zone).
