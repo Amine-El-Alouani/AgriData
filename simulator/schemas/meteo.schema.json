@@ -1,1 +1,15 @@
-{}
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "AgriData weather event",
+	"type": "object",
+	"additionalProperties": false,
+	"required": ["zone", "ts", "temp", "rain", "radiation", "et0"],
+	"properties": {
+		"zone": {"type": "string", "minLength": 1},
+		"ts": {"type": "string", "format": "date-time"},
+		"temp": {"type": "number"},
+		"rain": {"type": "number", "minimum": 0},
+		"radiation": {"type": "number", "minimum": 0},
+		"et0": {"type": "number", "minimum": 0}
+	}
+}

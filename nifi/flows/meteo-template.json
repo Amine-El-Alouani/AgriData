@@ -1,6 +1,6 @@
 {
   "name": "meteo-par-zones",
-  "description": "Contrat de configuration du flux NiFi météo. Les lignes de zones.csv sont les paramètres de localisation; aucune zone ni culture n'est définie dans le flux.",
+  "description": "Plan d'implémentation du flow NiFi 2.0, pas un export Flow Definition importable. Le flow doit publier un événement JSON par zone et heure dans Kafka.",
   "inputs": {
     "zones": {
       "path": "/config/zones.csv",
@@ -26,7 +26,7 @@
       "keep_source_file": true
     },
     {
-      "processor": "SplitRecord",
+      "processor": "SplitRecord + CSVReader",
       "record_source": "zones.csv",
       "one_zone_per_flowfile": true
     },
@@ -36,28 +36,34 @@
       "endpoint": "open_meteo.endpoint"
     },
     {
-      "processor": "PutFile",
-      "directory": "/data/raw/meteo",
-      "file_name_from_record": "zone"
+      "processor": "ExecuteGroovyScript",
+      "action": "Aplatir hourly.time, temperature_2m, precipitation, shortwave_radiation et et0_fao_evapotranspiration en JSON par zone/heure"
+    },
+    {
+      "processor": "PublishKafka",
+      "bootstrap_servers": "kafka:9092",
+      "topic": "meteo",
+      "record_format": "JSON",
+      "publish_one_record_per_message": true
     }
   ],
   "open_meteo": {
-    "endpoint": "https://archive-api.open-meteo.com/v1/archive",
+    "endpoint": "https://api.open-meteo.com/v1/forecast",
     "coordinates_from": "zones.csv",
-    "date_window": {
-      "end": "today-6d",
-      "start": "end-9-calendar-months"
+    "query": {
+      "timezone": "UTC",
+      "forecast_days": 2
     },
-    "daily_variables": [
-      "temperature_2m_mean",
-      "precipitation_sum",
-      "shortwave_radiation_sum",
+    "hourly_variables": [
+      "temperature_2m",
+      "precipitation",
+      "shortwave_radiation",
       "et0_fao_evapotranspiration"
     ]
   },
   "output": {
-    "directory": "/data/raw/meteo",
-    "file_per_zone": true,
-    "columns": ["zone", "ts", "temp", "rain", "radiation", "et0"]
+    "topic": "meteo",
+    "schema": "simulator/schemas/meteo.schema.json",
+    "fields": ["zone", "ts", "temp", "rain", "radiation", "et0"]
   }
 }

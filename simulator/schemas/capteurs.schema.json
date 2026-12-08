@@ -1,1 +1,24 @@
-{}
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "AgriData sensor event",
+	"type": "object",
+	"additionalProperties": false,
+	"required": [
+		"sensor_id",
+		"parcel_id",
+		"ts",
+		"soil_moisture",
+		"soil_temp",
+		"irrigation_mm",
+		"schema_version"
+	],
+	"properties": {
+		"sensor_id": {"type": "string", "minLength": 1},
+		"parcel_id": {"type": "string", "minLength": 1},
+		"ts": {"type": "string", "format": "date-time"},
+		"soil_moisture": {"type": "number"},
+		"soil_temp": {"type": "number"},
+		"irrigation_mm": {"type": "number", "minimum": 0},
+		"schema_version": {"type": "string", "const": "2"}
+	}
+}
