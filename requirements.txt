@@ -1,1 +1,5 @@
 certifi>=2025.1.31
+confluent-kafka>=2.5.0
+pyspark==3.5.3
+great-expectations==0.18.21
+pytest>=8.0

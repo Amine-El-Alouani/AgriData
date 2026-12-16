@@ -1,13 +1,109 @@
-parcel_id,zone,culture,lat,lon,climat,seuil_humidite,eau_besoin_mm_jour
-parcel-000001,nord-atlantique,ble,43.3623,-8.4115,oceanique,35,3.0
-parcel-000002,nord-atlantique,mais,43.3623,-8.4115,oceanique,40,5.0
-parcel-000003,nord-atlantique,olivier,43.3623,-8.4115,oceanique,25,2.5
-parcel-000004,nord-atlantique,vigne,43.3623,-8.4115,oceanique,30,3.5
-parcel-000005,meseta-centrale,ble,40.4168,-3.7038,continental,35,3.0
-parcel-000006,meseta-centrale,mais,40.4168,-3.7038,continental,40,5.0
-parcel-000007,meseta-centrale,olivier,40.4168,-3.7038,continental,25,2.5
-parcel-000008,meseta-centrale,vigne,40.4168,-3.7038,continental,30,3.5
-parcel-000009,sud-mediterraneen,ble,36.8381,-2.4597,mediterraneen-aride,35,3.0
-parcel-000010,sud-mediterraneen,mais,36.8381,-2.4597,mediterraneen-aride,40,5.0
-parcel-000011,sud-mediterraneen,olivier,36.8381,-2.4597,mediterraneen-aride,25,2.5
-parcel-000012,sud-mediterraneen,vigne,36.8381,-2.4597,mediterraneen-aride,30,3.5
+parcel_id,zone,culture,lat,lon,climat,seuil_humidite,eau_besoin_mm_jour,type_sol,surface_ha,exploitant
+parcel-000001,nord-atlantique,ble,43.3828,-8.4569,oceanique,35,3.0,sableux,39.1,Hugo Rossi 02
+parcel-000002,nord-atlantique,ble,43.3978,-8.3749,oceanique,35,3.0,limoneux,15.3,Tania Costa 20
+parcel-000003,nord-atlantique,ble,43.3957,-8.4452,oceanique,35,3.0,limoneux,12.1,Tania Martin 08
+parcel-000004,nord-atlantique,ble,43.3825,-8.3931,oceanique,35,3.0,sableux,31.2,Bruno Martin 05
+parcel-000005,nord-atlantique,ble,43.3657,-8.4370,oceanique,35,3.0,limoneux,20.2,Tania Costa 20
+parcel-000006,nord-atlantique,ble,43.3811,-8.4395,oceanique,35,3.0,limoneux,42.5,Rosa Dubois 24
+parcel-000007,nord-atlantique,ble,43.3179,-8.3793,oceanique,35,3.0,limoneux,21.3,Hugo Rossi 02
+parcel-000008,nord-atlantique,ble,43.3334,-8.3672,oceanique,35,3.0,argileux,17.1,Tania Costa 20
+parcel-000009,nord-atlantique,ble,43.3622,-8.3730,oceanique,35,3.0,argileux,24.0,Tania Martin 08
+parcel-000010,nord-atlantique,mais,43.3263,-8.3870,oceanique,40,5.0,argileux,14.6,Marco Moreau 18
+parcel-000011,nord-atlantique,mais,43.3551,-8.4031,oceanique,40,5.0,limoneux,12.5,Chloé Ibrahim 04
+parcel-000012,nord-atlantique,mais,43.3633,-8.4524,oceanique,40,5.0,sableux,43.3,Chloé Ibrahim 04
+parcel-000013,nord-atlantique,mais,43.3750,-8.3823,oceanique,40,5.0,limoneux,30.6,Samir Costa 12
+parcel-000014,nord-atlantique,mais,43.3505,-8.3619,oceanique,40,5.0,argileux,14.1,David Lopez 17
+parcel-000015,nord-atlantique,mais,43.3984,-8.4604,oceanique,40,5.0,argileux,7.5,David Lopez 17
+parcel-000016,nord-atlantique,mais,43.3874,-8.3846,oceanique,40,5.0,limoneux,7.4,Alice Haddad 13
+parcel-000017,nord-atlantique,mais,43.3281,-8.4612,oceanique,40,5.0,argileux,44.0,Tania Martin 08
+parcel-000018,nord-atlantique,mais,43.4095,-8.3853,oceanique,40,5.0,argileux,45.8,Tania Costa 20
+parcel-000019,nord-atlantique,olivier,43.3421,-8.3976,oceanique,25,2.5,argileux,11.5,Hugo Lambert 11
+parcel-000020,nord-atlantique,olivier,43.3886,-8.4076,oceanique,25,2.5,argileux,46.1,Laura Girard 19
+parcel-000021,nord-atlantique,olivier,43.3447,-8.4596,oceanique,25,2.5,limoneux,44.2,Samir Silva 26
+parcel-000022,nord-atlantique,olivier,43.3930,-8.4376,oceanique,25,2.5,sableux,44.1,Hugo Rossi 02
+parcel-000023,nord-atlantique,olivier,43.3209,-8.4129,oceanique,25,2.5,sableux,48.9,David Lopez 17
+parcel-000024,nord-atlantique,olivier,43.3889,-8.4487,oceanique,25,2.5,limoneux,47.4,Bruno Martin 05
+parcel-000025,nord-atlantique,olivier,43.3388,-8.3743,oceanique,25,2.5,limoneux,48.3,David Lopez 17
+parcel-000026,nord-atlantique,olivier,43.3878,-8.3925,oceanique,25,2.5,argileux,17.0,Bruno Lambert 21
+parcel-000027,nord-atlantique,olivier,43.3773,-8.4177,oceanique,25,2.5,argileux,23.7,Hugo Petit 07
+parcel-000028,nord-atlantique,vigne,43.3348,-8.4277,oceanique,30,3.5,argileux,28.6,Marco Moreau 18
+parcel-000029,nord-atlantique,vigne,43.3343,-8.4544,oceanique,30,3.5,argileux,4.8,Hugo Rossi 02
+parcel-000030,nord-atlantique,vigne,43.4028,-8.3755,oceanique,30,3.5,sableux,26.7,Tania Martin 08
+parcel-000031,nord-atlantique,vigne,43.3792,-8.4401,oceanique,30,3.5,sableux,36.7,Marco Moreau 18
+parcel-000032,nord-atlantique,vigne,43.3699,-8.4372,oceanique,30,3.5,limoneux,40.8,Chloé Silva 06
+parcel-000033,nord-atlantique,vigne,43.3217,-8.3956,oceanique,30,3.5,limoneux,22.3,Nadia Fernandez 14
+parcel-000034,nord-atlantique,vigne,43.3987,-8.4561,oceanique,30,3.5,argileux,49.2,David Roche 03
+parcel-000035,nord-atlantique,vigne,43.3184,-8.3887,oceanique,30,3.5,sableux,13.9,Chloé Silva 06
+parcel-000036,nord-atlantique,vigne,43.3659,-8.4475,oceanique,30,3.5,sableux,15.4,Hugo Petit 07
+parcel-000037,meseta-centrale,ble,40.4542,-3.7463,continental,35,3.0,argileux,6.7,Tania Costa 20
+parcel-000038,meseta-centrale,ble,40.4667,-3.6702,continental,35,3.0,sableux,46.5,Hugo Petit 07
+parcel-000039,meseta-centrale,ble,40.3834,-3.7052,continental,35,3.0,sableux,43.5,Inès Bernard 01
+parcel-000040,meseta-centrale,ble,40.3833,-3.7536,continental,35,3.0,limoneux,14.7,Tania Girard 25
+parcel-000041,meseta-centrale,ble,40.4453,-3.7253,continental,35,3.0,argileux,48.0,Tania Girard 25
+parcel-000042,meseta-centrale,ble,40.4224,-3.6820,continental,35,3.0,sableux,11.1,Chloé Silva 06
+parcel-000043,meseta-centrale,ble,40.4637,-3.6959,continental,35,3.0,argileux,4.9,Rosa Ibrahim 10
+parcel-000044,meseta-centrale,ble,40.3725,-3.6954,continental,35,3.0,argileux,46.1,Greta Fernandez 16
+parcel-000045,meseta-centrale,ble,40.3825,-3.6577,continental,35,3.0,sableux,42.9,Hugo Rossi 02
+parcel-000046,meseta-centrale,mais,40.4263,-3.6863,continental,40,5.0,sableux,21.4,Marco Moreau 18
+parcel-000047,meseta-centrale,mais,40.3914,-3.6943,continental,40,5.0,argileux,5.9,Bruno Lambert 21
+parcel-000048,meseta-centrale,mais,40.4252,-3.7015,continental,40,5.0,limoneux,11.8,Rosa Moreau 22
+parcel-000049,meseta-centrale,mais,40.3982,-3.7272,continental,40,5.0,sableux,34.2,Rosa Silva 09
+parcel-000050,meseta-centrale,mais,40.4125,-3.6609,continental,40,5.0,sableux,2.4,Laura Girard 19
+parcel-000051,meseta-centrale,mais,40.4666,-3.6542,continental,40,5.0,sableux,27.8,Greta Fernandez 16
+parcel-000052,meseta-centrale,mais,40.3933,-3.6605,continental,40,5.0,sableux,44.2,Hugo Lambert 11
+parcel-000053,meseta-centrale,mais,40.3953,-3.7100,continental,40,5.0,argileux,35.8,Laura Girard 19
+parcel-000054,meseta-centrale,mais,40.4652,-3.6731,continental,40,5.0,argileux,2.4,Samir Silva 26
+parcel-000055,meseta-centrale,olivier,40.4223,-3.6606,continental,25,2.5,sableux,47.1,Chloé Ibrahim 04
+parcel-000056,meseta-centrale,olivier,40.3932,-3.6648,continental,25,2.5,argileux,28.6,Tania Martin 08
+parcel-000057,meseta-centrale,olivier,40.3950,-3.7327,continental,25,2.5,limoneux,11.8,Tania Costa 20
+parcel-000058,meseta-centrale,olivier,40.4521,-3.7033,continental,25,2.5,limoneux,45.5,Inès Bernard 01
+parcel-000059,meseta-centrale,olivier,40.3760,-3.7114,continental,25,2.5,limoneux,4.1,Rosa Ibrahim 10
+parcel-000060,meseta-centrale,olivier,40.4439,-3.6901,continental,25,2.5,limoneux,9.8,Nadia Fernandez 14
+parcel-000061,meseta-centrale,olivier,40.4220,-3.7110,continental,25,2.5,sableux,7.4,Rosa Moreau 22
+parcel-000062,meseta-centrale,olivier,40.4572,-3.6992,continental,25,2.5,limoneux,30.0,Chloé Ibrahim 04
+parcel-000063,meseta-centrale,olivier,40.4098,-3.7496,continental,25,2.5,limoneux,45.2,Tania Girard 25
+parcel-000064,meseta-centrale,vigne,40.4640,-3.7498,continental,30,3.5,limoneux,12.1,Hugo Petit 07
+parcel-000065,meseta-centrale,vigne,40.4335,-3.7184,continental,30,3.5,argileux,44.4,Alice Haddad 13
+parcel-000066,meseta-centrale,vigne,40.4642,-3.6789,continental,30,3.5,sableux,43.5,Tania Girard 25
+parcel-000067,meseta-centrale,vigne,40.4479,-3.6657,continental,30,3.5,sableux,10.6,Rosa Ibrahim 10
+parcel-000068,meseta-centrale,vigne,40.4450,-3.7126,continental,30,3.5,argileux,43.5,Tania Girard 25
+parcel-000069,meseta-centrale,vigne,40.3916,-3.7379,continental,30,3.5,argileux,7.2,Inès Bernard 01
+parcel-000070,meseta-centrale,vigne,40.4527,-3.7316,continental,30,3.5,limoneux,18.8,Samir Silva 26
+parcel-000071,meseta-centrale,vigne,40.4463,-3.7310,continental,30,3.5,sableux,33.7,Samir Costa 12
+parcel-000072,meseta-centrale,vigne,40.3996,-3.6674,continental,30,3.5,limoneux,18.9,Greta Fernandez 16
+parcel-000073,sud-mediterraneen,ble,36.8281,-2.4116,mediterraneen-aride,35,3.0,argileux,17.9,David Martin 00
+parcel-000074,sud-mediterraneen,ble,36.7996,-2.4127,mediterraneen-aride,35,3.0,sableux,29.9,Tania Martin 08
+parcel-000075,sud-mediterraneen,ble,36.7919,-2.4500,mediterraneen-aride,35,3.0,limoneux,37.0,Rosa Ibrahim 10
+parcel-000076,sud-mediterraneen,ble,36.8317,-2.4113,mediterraneen-aride,35,3.0,sableux,20.5,Marco Moreau 18
+parcel-000077,sud-mediterraneen,ble,36.8071,-2.5053,mediterraneen-aride,35,3.0,limoneux,2.1,Tania Girard 25
+parcel-000078,sud-mediterraneen,ble,36.8419,-2.4378,mediterraneen-aride,35,3.0,argileux,37.4,Chloé Silva 06
+parcel-000079,sud-mediterraneen,ble,36.8245,-2.5027,mediterraneen-aride,35,3.0,argileux,46.2,Laura Girard 19
+parcel-000080,sud-mediterraneen,ble,36.8195,-2.4249,mediterraneen-aride,35,3.0,argileux,45.2,Greta Fernandez 16
+parcel-000081,sud-mediterraneen,ble,36.8190,-2.4689,mediterraneen-aride,35,3.0,limoneux,35.5,David Lopez 17
+parcel-000082,sud-mediterraneen,mais,36.8008,-2.4677,mediterraneen-aride,40,5.0,limoneux,34.5,Bruno Martin 05
+parcel-000083,sud-mediterraneen,mais,36.8497,-2.4796,mediterraneen-aride,40,5.0,argileux,42.0,Rosa Silva 09
+parcel-000084,sud-mediterraneen,mais,36.8168,-2.4667,mediterraneen-aride,40,5.0,argileux,31.1,Rosa Ibrahim 10
+parcel-000085,sud-mediterraneen,mais,36.8346,-2.4655,mediterraneen-aride,40,5.0,sableux,26.5,Tania Girard 25
+parcel-000086,sud-mediterraneen,mais,36.8782,-2.4301,mediterraneen-aride,40,5.0,sableux,33.6,Rosa Silva 09
+parcel-000087,sud-mediterraneen,mais,36.8396,-2.4464,mediterraneen-aride,40,5.0,limoneux,6.5,Rosa Dubois 24
+parcel-000088,sud-mediterraneen,mais,36.8116,-2.4787,mediterraneen-aride,40,5.0,sableux,9.1,Inès Bernard 01
+parcel-000089,sud-mediterraneen,mais,36.8126,-2.4622,mediterraneen-aride,40,5.0,sableux,23.9,Tania Costa 20
+parcel-000090,sud-mediterraneen,mais,36.8457,-2.4379,mediterraneen-aride,40,5.0,limoneux,25.7,Hugo Petit 07
+parcel-000091,sud-mediterraneen,olivier,36.8029,-2.4409,mediterraneen-aride,25,2.5,sableux,39.4,Hugo Petit 07
+parcel-000092,sud-mediterraneen,olivier,36.8057,-2.4139,mediterraneen-aride,25,2.5,argileux,24.3,David Lopez 17
+parcel-000093,sud-mediterraneen,olivier,36.8130,-2.4249,mediterraneen-aride,25,2.5,limoneux,8.4,Nadia Fernandez 14
+parcel-000094,sud-mediterraneen,olivier,36.8549,-2.4109,mediterraneen-aride,25,2.5,argileux,17.2,Rosa Dubois 24
+parcel-000095,sud-mediterraneen,olivier,36.8772,-2.4484,mediterraneen-aride,25,2.5,argileux,44.8,Alice Haddad 13
+parcel-000096,sud-mediterraneen,olivier,36.8712,-2.4549,mediterraneen-aride,25,2.5,sableux,37.7,Inès Rossi 15
+parcel-000097,sud-mediterraneen,olivier,36.8331,-2.4345,mediterraneen-aride,25,2.5,argileux,15.3,Rosa Dubois 24
+parcel-000098,sud-mediterraneen,olivier,36.8402,-2.4470,mediterraneen-aride,25,2.5,limoneux,23.1,Rosa Moreau 22
+parcel-000099,sud-mediterraneen,olivier,36.8167,-2.4825,mediterraneen-aride,25,2.5,limoneux,44.9,Hugo Rossi 02
+parcel-000100,sud-mediterraneen,vigne,36.8019,-2.4866,mediterraneen-aride,30,3.5,argileux,9.3,Chloé Silva 06
+parcel-000101,sud-mediterraneen,vigne,36.7945,-2.4689,mediterraneen-aride,30,3.5,argileux,24.4,Inès Bernard 01
+parcel-000102,sud-mediterraneen,vigne,36.8088,-2.4677,mediterraneen-aride,30,3.5,argileux,47.4,David Martin 00
+parcel-000103,sud-mediterraneen,vigne,36.8738,-2.4331,mediterraneen-aride,30,3.5,limoneux,24.9,Hugo Lambert 11
+parcel-000104,sud-mediterraneen,vigne,36.8180,-2.4707,mediterraneen-aride,30,3.5,limoneux,27.8,Marco Lopez 23
+parcel-000105,sud-mediterraneen,vigne,36.8427,-2.4494,mediterraneen-aride,30,3.5,sableux,25.4,Tania Martin 08
+parcel-000106,sud-mediterraneen,vigne,36.8317,-2.5068,mediterraneen-aride,30,3.5,limoneux,34.1,Tania Girard 25
+parcel-000107,sud-mediterraneen,vigne,36.8285,-2.4932,mediterraneen-aride,30,3.5,limoneux,46.1,Laura Girard 19
+parcel-000108,sud-mediterraneen,vigne,36.8415,-2.4190,mediterraneen-aride,30,3.5,argileux,29.1,David Martin 00

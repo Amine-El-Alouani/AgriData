@@ -1,3 +1,13 @@
 .env
 __pycache__/
 *.py[cod]
+
+# Données générées (volumineuses, reproductibles avec les scripts)
+data/raw/capteurs-history.csv
+data/raw/capteurs-live.csv
+data/delta/*
+!data/delta/*/
+data/delta/*/*
+!data/delta/*/.gitkeep
+data/reports/
+.pytest_cache/

@@ -32,6 +32,7 @@ $values = [ordered]@{
     AIRFLOW_ADMIN_PASSWORD = ConvertTo-Hex (New-RandomBytes 24)
     SUPERSET_SECRET_KEY = ConvertTo-Hex (New-RandomBytes 32)
     GRAFANA_PASSWORD = ConvertTo-Hex (New-RandomBytes 24)
+    PSEUDO_SALT = ConvertTo-Hex (New-RandomBytes 32)
 }
 
 $contents = Get-Content $examplePath -Raw
