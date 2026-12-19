@@ -78,5 +78,26 @@ docker compose --profile core --profile ingest --profile lake --profile orchestr
 - Ne pas supprimer les volumes Docker pour résoudre un problème sans sauvegarder les données, car cela efface notamment Kafka et PostgreSQL.
 
 
+
+# codespace
+
+
 java -version || sudo apt-get install -y default-jre-headless
+
+
+
+# 1. Java 17
+sudo apt-get update && sudo apt-get install -y openjdk-17-jdk-headless
+ls /usr/lib/jvm        # note le nom exact du dossier java-17-...
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+export PATH=$JAVA_HOME/bin:$PATH
+export SPARK_LOCAL_IP=127.0.0.1
+java -version          # doit afficher 17, sinon corrige JAVA_HOME avec le nom vu juste avant
+
+# 2. Python 3.11 dans un environnement isolé
+pip install uv
+uv venv --python 3.11 .venv
+source .venv/bin/activate
+python --version       # doit afficher 3.11.x
+uv pip install -r requirements.txt mlflow-skinny
 
