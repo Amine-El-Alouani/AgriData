@@ -142,6 +142,7 @@ services:
       DELTA_SPARK_VERSION: "${DELTA_SPARK_VERSION:-3.2.1}"
       KAFKA_BOOTSTRAP_SERVERS: "${KAFKA_BOOTSTRAP_SERVERS:-kafka:9092}"
       PSEUDO_SALT: "${PSEUDO_SALT:?Set PSEUDO_SALT in .env}"
+      MLFLOW_TRACKING_URI: "http://mlflow:5000"
     volumes:
       - ./spark:/opt/spark/work
       - ./spark/conf:/opt/spark/conf:ro
@@ -216,7 +217,7 @@ services:
   mlflow:
     image: ghcr.io/mlflow/mlflow:v2.18.0
     profiles: [orchestration]
-    command: ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--backend-store-uri", "sqlite:////mlflow/mlflow.db", "--default-artifact-root", "/mlflow/artifacts"]
+    command: ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--backend-store-uri", "sqlite:////mlflow/mlflow.db", "--serve-artifacts", "--artifacts-destination", "/mlflow/artifacts", "--default-artifact-root", "mlflow-artifacts:/"]
     ports:
       - "127.0.0.1:${MLFLOW_PORT:-5000}:5000"
     volumes:

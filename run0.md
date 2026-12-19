@@ -76,3 +76,7 @@ docker compose --profile core --profile ingest --profile lake --profile orchestr
 - Si Bronze existait déjà avant cette version (non partitionné), supprimer `data/delta/bronze` et `data/delta/checkpoints` : Kafka conserve tout, Bronze se reconstruit par rejeu.
 - Si Silver ne démarre pas, vérifier que Bronze a créé `data/delta/bronze/events/_delta_log/` et que `data/raw/parcelles.csv` existe.
 - Ne pas supprimer les volumes Docker pour résoudre un problème sans sauvegarder les données, car cela efface notamment Kafka et PostgreSQL.
+
+
+java -version || sudo apt-get install -y default-jre-headless
+
