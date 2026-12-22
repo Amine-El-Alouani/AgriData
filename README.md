@@ -15,7 +15,7 @@ Architecture cible : Kappa et médaillon (Bronze, Silver, Gold), avec Kafka, Spa
 
 Profils disponibles : `core`, `ingest`, `lake`, `orchestration`, `bi` et `gov`. Les services sont reliés au réseau Docker `agridata`; les ports publiés restent accessibles uniquement depuis la machine locale.
 
-Le profil `lake` démarre le consommateur Spark Bronze. Pour lancer Airflow, ajouter `--profile orchestration`; son DAG quotidien attend Bronze, exécute Silver avec Great Expectations, puis actualise Gold.
+Le profil `lake` démarre le consommateur Spark Bronze. Pour lancer Airflow, ajouter `--profile orchestration`; son DAG quotidien attend Bronze, exécute Silver avec Great Expectations, contrôle la qualité, construit Gold et le cube, prépare les features, puis entraîne le modèle (suivi MLflow) et écrit les recommandations.
 
 Le profil `ingest` enchaîne, sans refaire ce qui existe déjà : téléchargement de la météo réelle (si absente), génération des parcelles, simulation de neuf mois de mesures **pilotées par cette météo** (108 parcelles, 2 capteurs, un pas de 15 minutes, ~5,7 millions de lignes triées par date, avec valeurs aberrantes, doublons et pannes), publication de la météo puis de l'historique dans Kafka, enfin un flux temps réel (un pas toutes les `SIMULATOR_LIVE_INTERVAL_SECONDS` secondes). Au redémarrage, le replay est ignoré si les topics contiennent déjà des messages (pas de doublons dans Kafka). Pour tout régénérer, supprimer `data/raw/capteurs-history.csv` et `data/raw/parcelles.csv`, et `docker compose down -v` pour vider Kafka.
 
@@ -42,6 +42,14 @@ Pour rejouer aussi Bronze depuis Kafka : arrêter `spark-bronze`, supprimer `dat
 Règle de fraîcheur : le retard (ingestion - mesure) doit rester sous 30 minutes **pour le flux temps réel**. Le rejeu de l'historique, publié bien après la date des mesures, en est exempté (sinon toutes les données historiques seraient rejetées).
 
 Rapports de qualité : `data/reports/quality/silver-validation.html` (lisible) et `silver-summary.json` (utilisé par le contrôle qualité du DAG, qui bloque Gold si plus de 10 % des mesures sont rejetées).
+
+### Monitoring Grafana
+
+```powershell
+docker compose --profile core --profile ingest --profile lake --profile orchestration --profile bi up -d --build
+```
+
+Grafana est sur <http://localhost:3000> (dossier AgriData, tableau « Monitoring du pipeline ») : débit Kafka, fraîcheur des couches, état des tâches du DAG, rejets qualité, métriques du modèle. La source Prometheus et le tableau sont provisionnés automatiquement ; `monitoring/exporter.py` expose les métriques du pipeline.
 
 ### RGPD
 

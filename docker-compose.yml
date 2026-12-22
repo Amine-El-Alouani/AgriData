@@ -65,7 +65,7 @@ services:
       POSTGRES_USER: "${POSTGRES_USER:-agridata}"
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:5435:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -202,6 +202,7 @@ services:
       AIRFLOW__WEBSERVER__SECRET_KEY: "${AIRFLOW_SECRET_KEY:?Set AIRFLOW_SECRET_KEY in .env}"
       PSEUDO_SALT: "${PSEUDO_SALT:?Set PSEUDO_SALT in .env}"
       AGRIDATA_MAX_REJECT_RATE: "${AGRIDATA_MAX_REJECT_RATE:-0.10}"
+      MLFLOW_TRACKING_URI: "http://mlflow:5000"
       AIRFLOW_ADMIN_USERNAME: "${AIRFLOW_ADMIN_USERNAME:-agridata-admin}"
       AIRFLOW_ADMIN_PASSWORD: "${AIRFLOW_ADMIN_PASSWORD:?Set AIRFLOW_ADMIN_PASSWORD in .env}"
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: "postgresql+psycopg2://${POSTGRES_USER:-agridata}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-agridata}"
@@ -212,6 +213,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      mlflow:
+        condition: service_started
     networks: [agridata]
 
   mlflow:
@@ -243,6 +246,20 @@ services:
       GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_PASSWORD:?Set GRAFANA_PASSWORD in .env}"
     volumes:
       - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      - prometheus
+    networks: [agridata]
+
+  metrics-exporter:
+    image: python:3.11-slim
+    profiles: [bi]
+    command: ["python", "-u", "/app/exporter.py"]
+    environment:
+      AGRIDATA_MAX_REJECT_RATE: "${AGRIDATA_MAX_REJECT_RATE:-0.10}"
+    volumes:
+      - ./monitoring/exporter.py:/app/exporter.py:ro
+      - ./data:/data:ro
     networks: [agridata]
 
   prometheus:

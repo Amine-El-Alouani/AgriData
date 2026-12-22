@@ -1,4 +1,4 @@
-"""DAG quotidien : attend Bronze, construit Silver (incrémental), contrôle la qualité, puis construit Gold.
+"""DAG quotidien : Bronze -> Silver -> contrôle qualité -> Gold -> features -> entraînement (MLflow) et recommandations.
 
 Déclenchement manuel avec rejeu complet : paramètre `full_refresh` = true (efface Silver et son checkpoint
 et recalcule depuis Bronze, par exemple après une modification d'une règle de nettoyage).
@@ -9,6 +9,7 @@ import logging
 import os
 import subprocess
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -23,6 +24,7 @@ log = logging.getLogger(__name__)
 SPARK_JOBS = Path("/workspace/spark/jobs")
 BRONZE_LOG = Path("/data/delta/bronze/events/_delta_log")
 QUALITY_SUMMARY = Path("/data/reports/quality/silver-summary.json")
+PIPELINE_STATUS = Path("/data/reports/pipeline-status.json")
 MAX_REJECT_RATE = float(os.environ.get("AGRIDATA_MAX_REJECT_RATE", "0.10"))
 
 
@@ -55,6 +57,29 @@ def build_gold() -> None:
     run_spark_job("gold")
 
 
+def build_features() -> None:
+    run_spark_job("features")
+
+
+def train_model() -> None:
+    # --require-mlflow : la tâche échoue (et sera relancée) si le run n'est pas enregistré dans MLflow.
+    run_spark_job("train", ["--require-mlflow"])
+
+
+def record_status(context) -> None:
+    """Écrit le dernier état de chaque tâche, lu par l'exporteur de métriques (dashboard Grafana)."""
+    try:
+        task = context["task_instance"]
+        status = json.loads(PIPELINE_STATUS.read_text(encoding="utf-8")) if PIPELINE_STATUS.exists() else {}
+        status[task.task_id] = {"success": str(task.state) == "success", "timestamp": time.time()}
+        PIPELINE_STATUS.parent.mkdir(parents=True, exist_ok=True)
+        temporary = PIPELINE_STATUS.with_suffix(".tmp")
+        temporary.write_text(json.dumps(status, indent=2), encoding="utf-8")
+        temporary.replace(PIPELINE_STATUS)
+    except Exception:  # le suivi ne doit jamais faire échouer le pipeline
+        log.exception("Impossible d'écrire %s", PIPELINE_STATUS)
+
+
 def quality_gate() -> None:
     """Bloque Gold si la part de mesures rejetées dépasse le seuil (capteurs défaillants, schéma modifié...)."""
     summary = json.loads(QUALITY_SUMMARY.read_text(encoding="utf-8"))
@@ -68,15 +93,16 @@ def quality_gate() -> None:
 
 with DAG(
     dag_id="agridata_daily",
-    description="Bronze -> Silver (incrémental) -> contrôle qualité -> Gold",
+    description="Bronze -> Silver -> qualité -> Gold -> features -> ML (MLflow)",
     schedule="@daily",
     start_date=datetime(2026, 1, 1, tzinfo=timezone.utc),
     catchup=False,
     max_active_runs=1,
     params={"full_refresh": Param(False, type="boolean", description="Rejouer Silver depuis le début de Bronze")},
     default_args={"owner": "agridata", "retries": 2, "retry_delay": timedelta(minutes=5),
-                  "execution_timeout": timedelta(hours=1)},
-    tags=["agridata", "lakehouse"],
+                  "execution_timeout": timedelta(hours=1),
+                  "on_success_callback": record_status, "on_failure_callback": record_status},
+    tags=["agridata", "lakehouse", "ml"],
 ) as dag:
     bronze_ready = PythonSensor(task_id="wait_for_bronze_data", python_callable=wait_for_bronze,
                                 poke_interval=60, timeout=3600, mode="reschedule")
@@ -84,4 +110,7 @@ with DAG(
     gate = PythonOperator(task_id="quality_gate", python_callable=quality_gate, retries=0)
     gold = PythonOperator(task_id="build_gold_daily_aggregates", python_callable=build_gold)
 
-    bronze_ready >> silver >> gate >> gold
+    features = PythonOperator(task_id="build_ml_features", python_callable=build_features)
+    train = PythonOperator(task_id="train_and_recommend", python_callable=train_model)
+
+    bronze_ready >> silver >> gate >> gold >> features >> train

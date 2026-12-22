@@ -6,6 +6,8 @@ Les features viennent du jour J et des jours précédents, plus la météo de J+
 Le dernier jour n'a pas de cible : c'est la ligne qu'on score pour recommander les parcelles à irriguer.
 """
 
+from __future__ import annotations
+
 import argparse
 
 from pyspark.sql import SparkSession, Window, functions as F

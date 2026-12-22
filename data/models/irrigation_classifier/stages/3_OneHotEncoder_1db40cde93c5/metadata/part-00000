@@ -1,0 +1,1 @@
+{"class":"org.apache.spark.ml.feature.OneHotEncoderModel","timestamp":1797852523377,"sparkVersion":"3.5.3","uid":"OneHotEncoder_1db40cde93c5","paramMap":{"inputCols":["culture_idx","zone_idx","type_sol_idx"],"outputCols":["culture_oh","zone_oh","type_sol_oh"]},"defaultParamMap":{"outputCol":"OneHotEncoder_1db40cde93c5__output","dropLast":true,"handleInvalid":"error"}}

@@ -5,7 +5,9 @@ de base « humidité minimale du jour sous le seuil de la culture ». Sortie : t
 """
 
 import argparse
+import json
 import os
+from pathlib import Path
 
 from pyspark.ml import Pipeline
 from pyspark.ml.classification import GBTClassifier, RandomForestClassifier
@@ -84,6 +86,8 @@ def main() -> None:
     parser.add_argument("--mlflow-uri", default=os.getenv("MLFLOW_TRACKING_URI", "http://mlflow:5000"))
     parser.add_argument("--experiment", default="agridata-irrigation")
     parser.add_argument("--no-mlflow", action="store_true")
+    parser.add_argument("--require-mlflow", action="store_true", help="échouer si le run n'est pas enregistré dans MLflow")
+    parser.add_argument("--metrics-out", default="/data/reports/ml/metrics.json", help="métriques lues par Grafana")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
@@ -145,6 +149,7 @@ def main() -> None:
     print("[train] variables les plus utiles :", ", ".join(f"{k}={v:.3f}" for k, v in list(importances.items())[:8]), flush=True)
 
     model.write().overwrite().save(args.model_path)
+    tracked = False
     if not args.no_mlflow and (mlflow := init_mlflow(args.mlflow_uri, args.experiment)):
         try:
             with mlflow.start_run(run_name=f"{args.model}-test-from-{cutoff}"):
@@ -154,9 +159,13 @@ def main() -> None:
                 mlflow.log_metrics(metrics)
                 mlflow.log_dict(importances, "feature_importances.json")
                 mlflow.spark.log_model(model, artifact_path="model")
+            tracked = True
             print(f"[train] run MLflow enregistré sur {args.mlflow_uri}", flush=True)
         except Exception as exc:
             print(f"[train] ATTENTION : échec du log MLflow ({exc}); le modèle reste dans {args.model_path}", flush=True)
+
+    if args.require_mlflow and not tracked:
+        raise SystemExit("[train] ÉCHEC : run non enregistré dans MLflow (--require-mlflow).")
 
     # Recommandations pour le lendemain du dernier jour observé
     if to_score.count():
@@ -172,6 +181,14 @@ def main() -> None:
         if to_score.filter(F.col("forecast_missing") == 1).count():
             print("[train] NB : prévision de météo J+1 indisponible pour le dernier jour -> hypothèse sans pluie.", flush=True)
         recs.orderBy("priority_rank").show(10, truncate=False)
+        metrics["recommended_parcels"] = recs.filter("recommend_irrigation").count()
+
+    try:
+        report = Path(args.metrics_out)
+        report.parent.mkdir(parents=True, exist_ok=True)
+        report.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+    except OSError as exc:  # hors Docker, /data n'est pas forcément inscriptible
+        print(f"[train] ATTENTION : métriques non écrites dans {args.metrics_out} ({exc})", flush=True)
 
 
 if __name__ == "__main__":
